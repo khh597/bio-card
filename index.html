@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🔬 유기적 구성 탐구</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   DESIGN SYSTEM — Dark Lab / Scientific
+   Tone: 과학 실험실, 현미경, 어두운 슬레이트 + 형광 강조
+   ══════════════════════════════════════════ */
+:root {
+  --ink:    #0d1117;
+  --deep:   #161b22;
+  --panel:  #1c2333;
+  --rim:    #30363d;
+  --muted:  #8b949e;
+  --text:   #e6edf3;
+  --soft:   #c9d1d9;
+
+  --cyan:   #39d0d8;
+  --cyan2:  #1ba8af;
+  --lime:   #7ee787;
+  --amber:  #f0c060;
+  --coral:  #ff6b6b;
+  --violet: #bc8cff;
+
+  --r: 10px;
+  --rsm: 6px;
+  --shadow: 0 4px 24px rgba(0,0,0,.45);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
+  background: var(--ink);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 110px;
+}
+
+/* grid texture overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(57,208,216,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57,208,216,.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ── HEADER ── */
+.hdr {
+  position: sticky; top: 0; z-index: 200;
+  background: linear-gradient(135deg, #0f1923 0%, #162030 100%);
+  border-bottom: 1px solid var(--rim);
+  padding: 14px 18px 11px;
+  box-shadow: var(--shadow);
+}
+.hdr-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 11px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(57,208,216,.35);
+}
+.logo-text { line-height: 1.15; }
+.logo-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 15px; font-weight: 900;
+  color: var(--text);
+  letter-spacing: -.3px;
+}
+.logo-sub { font-size: 10.5px; color: var(--muted); }
+
+.score-row { display: flex; gap: 7px; align-items: center; }
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 11.5px; color: var(--soft);
+  display: flex; align-items: center; gap: 4px;
+}
+.chip b { color: var(--cyan); font-size: 13px; }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 6px; }
+.tab {
+  flex: 1; padding: 8px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--rim);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .18s;
+  letter-spacing: .2px;
+}
+.tab:hover { border-color: var(--cyan); color: var(--cyan); }
+.tab.on {
+  background: linear-gradient(135deg, var(--cyan2), var(--cyan));
+  border-color: var(--cyan);
+  color: var(--ink);
+  box-shadow: 0 0 14px rgba(57,208,216,.28);
+}
+.tab.on.plant-tab {
+  background: linear-gradient(135deg, #2e6b2e, var(--lime));
+  border-color: var(--lime);
+  box-shadow: 0 0 14px rgba(126,231,135,.28);
+}
+
+/* ── MAIN ── */
+.main { position: relative; z-index: 1; padding: 14px 14px 0; }
+
+/* ── INFO BAR (animated) ── */
+.info-bar {
+  position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(12px);
+  width: calc(100% - 28px); max-width: 560px;
+  background: linear-gradient(135deg, #1a2640, #0f2030);
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 13px; line-height: 1.55; color: var(--soft);
+  z-index: 500;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  box-shadow: 0 0 24px rgba(57,208,216,.2), var(--shadow);
+}
+.info-bar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.info-name { font-family: 'Noto Serif KR', serif; font-weight: 700; color: var(--cyan); font-size: 14px; margin-bottom: 3px; }
+
+/* ── POOL ── */
+.pool-hdr {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 7px; padding: 0 2px;
+}
+.pool-hdr-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .8px;
+}
+.pool-count {
+  background: var(--panel); border: 1px solid var(--rim);
+  border-radius: 20px; padding: 2px 9px;
+  font-size: 11px; color: var(--amber);
+}
+.pool {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  padding: 12px; margin-bottom: 14px;
+  background: var(--deep);
+  border: 1.5px dashed var(--rim);
+  border-radius: var(--r);
+  min-height: 64px;
+  transition: border-color .15s, background .15s;
+}
+.pool.drag-over {
+  border-color: var(--cyan);
+  background: rgba(57,208,216,.05);
+}
+
+/* ── ZONES GRID ── */
+.zones {
+  display: grid;
+  gap: 10px;
+}
+.z5 { grid-template-columns: repeat(5, 1fr); }
+
+.zone {
+  background: var(--deep);
+  border: 1.5px solid var(--rim);
+  border-radius: var(--r);
+  min-height: 200px;
+  display: flex; flex-direction: column;
+  transition: border-color .15s;
+  overflow: hidden;
+}
+.zone.drag-over { border-color: var(--cyan); }
+
+.zone-hd {
+  padding: 8px 6px;
+  text-align: center;
+  font-family: 'Noto Serif KR', serif;
+  font-size: 11.5px; font-weight: 700;
+  border-bottom: 1px solid var(--rim);
+  letter-spacing: .2px;
+  position: relative;
+}
+/* accent bar top */
+.zone-hd::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.zone-c { padding: 8px 5px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+
+/* Zone color themes */
+.zone[data-z="세포"]      .zone-hd { color: var(--cyan);   } .zone[data-z="세포"]      .zone-hd::before { background: var(--cyan); }
+.zone[data-z="조직"]      .zone-hd { color: var(--violet); } .zone[data-z="조직"]      .zone-hd::before { background: var(--violet); }
+.zone[data-z="조직계"]    .zone-hd { color: var(--amber);  } .zone[data-z="조직계"]    .zone-hd::before { background: var(--amber); }
+.zone[data-z="기관"]      .zone-hd { color: var(--lime);   } .zone[data-z="기관"]      .zone-hd::before { background: var(--lime); }
+.zone[data-z="기관계"]    .zone-hd { color: var(--coral);  } .zone[data-z="기관계"]    .zone-hd::before { background: var(--coral); }
+.zone[data-z="개체"]      .zone-hd { color: #ffa94d;       } .zone[data-z="개체"]      .zone-hd::before { background: #ffa94d; }
+
+/* ── CARD ── */
+.card {
+  padding: 6px 7px;
+  background: var(--panel);
+  border: 1.5px solid var(--rim);
+  border-radius: var(--rsm);
+  font-size: 11.5px; font-weight: 700; color: var(--soft);
+  cursor: grab; user-select: none;
+  text-align: center; word-break: keep-all; line-height: 1.25;
+  transition: transform .12s, box-shadow .12s, border-color .15s, background .15s;
+  touch-action: none;
+  min-width: 52px;
+}
+.card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(57,208,216,.2);
+  color: var(--text);
+}
+.card:active { cursor: grabbing; transform: scale(.93); }
+.card.dragging { opacity: .2; transform: scale(.88); }
+.card.ok {
+  border-color: var(--lime) !important;
+  background: rgba(126,231,135,.12) !important;
+  color: var(--lime) !important;
+  box-shadow: 0 0 8px rgba(126,231,135,.2);
+}
+.card.ng {
+  border-color: var(--coral) !important;
+  background: rgba(255,107,107,.12) !important;
+  color: var(--coral) !important;
+  box-shadow: 0 0 8px rgba(255,107,107,.2);
+}
+
+/* ── GHOST ── */
+#ghost {
+  position: fixed; pointer-events: none; z-index: 9999;
+  padding: 6px 10px;
+  background: var(--cyan);
+  color: var(--ink);
+  border-radius: var(--rsm);
+  font-size: 12px; font-weight: 800;
+  white-space: nowrap;
+  display: none;
+  box-shadow: 0 6px 20px rgba(57,208,216,.4);
+  transform: rotate(-3deg);
+}
+
+/* ── BOTTOM BAR ── */
+.btm {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+  background: rgba(13,17,23,.92);
+  border-top: 1px solid var(--rim);
+  backdrop-filter: blur(12px);
+  padding: 11px 14px 16px;
+  display: flex; gap: 8px;
+}
+.btn {
+  flex: 1; padding: 13px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--rim);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: 13.5px; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+  letter-spacing: .2px;
+}
+.btn:hover { border-color: var(--muted); color: var(--text); }
+.btn:active { transform: scale(.97); }
+.btn.primary {
+  background: linear-gradient(135deg, var(--cyan2), var(--cyan));
+  border-color: var(--cyan);
+  color: var(--ink);
+  box-shadow: 0 0 14px rgba(57,208,216,.25);
+}
+.btn.primary:hover { box-shadow: 0 0 22px rgba(57,208,216,.4); }
+
+/* ── RESULT MODAL ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); z-index: 800;
+  align-items: center; justify-content: center; padding: 20px;
+  backdrop-filter: blur(6px);
+}
+.overlay.open { display: flex; }
+.modal {
+  background: linear-gradient(135deg, #16202e, #0f1923);
+  border: 1px solid var(--cyan);
+  border-radius: 16px;
+  padding: 28px 22px 20px;
+  max-width: 360px; width: 100%;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(57,208,216,.18), var(--shadow);
+}
+.modal-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 17px; font-weight: 900;
+  color: var(--text); margin-bottom: 6px;
+}
+.modal-score {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 52px; font-weight: 900;
+  color: var(--cyan); line-height: 1;
+  margin: 12px 0;
+  text-shadow: 0 0 24px rgba(57,208,216,.5);
+}
+.modal-msg { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 18px; }
+.modal-btns { display: flex; gap: 8px; }
+
+/* ── ANSWER MODAL (full) ── */
+.answer-modal {
+  background: linear-gradient(180deg, #16202e, #0f1923);
+  border: 1px solid var(--rim);
+  border-radius: 16px;
+  padding: 20px 18px;
+  max-width: 500px; width: 100%;
+  max-height: 80vh; overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+.answer-modal h2 {
+  font-family: 'Noto Serif KR', serif; font-size: 16px; font-weight: 900;
+  color: var(--cyan); margin-bottom: 14px; text-align: center;
+}
+.answer-group { margin-bottom: 12px; }
+.answer-group-title {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 6px;
+  padding-bottom: 4px; border-bottom: 1px solid var(--rim);
+}
+.answer-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.answer-chip {
+  padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--rim); color: var(--soft); background: var(--panel);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--deep); }
+::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 3px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 520px) {
+  .z5 { grid-template-columns: repeat(5, 1fr); }
+  .card { font-size: 10px; min-width: 44px; padding: 5px 4px; }
+  .zone-hd { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div id="ghost"></div>
+
+<!-- RESULT MODAL -->
+<div class="overlay" id="mod-result">
+  <div class="modal">
+    <div class="modal-title" id="r-title">결과</div>
+    <div class="modal-score" id="r-score"></div>
+    <div class="modal-msg" id="r-msg"></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeResult()">닫기</button>
+      <button class="btn" onclick="showAnswer()">정답 보기</button>
+      <button class="btn primary" onclick="closeResult()">계속하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANSWER MODAL -->
+<div class="overlay" id="mod-answer">
+  <div class="answer-modal">
+    <h2>📋 정답 목록</h2>
+    <div id="answer-body"></div>
+    <button class="btn primary" style="width:100%;margin-top:14px;" onclick="document.getElementById('mod-answer').classList.remove('open')">닫기</button>
+  </div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">
+      <div class="logo-icon">🔬</div>
+      <div class="logo-text">
+        <div class="logo-title">유기적 구성 탐구</div>
+        <div class="logo-sub">세포부터 개체까지 — 카드를 올바른 단계로 분류하세요</div>
+      </div>
+    </div>
+    <div class="score-row">
+      <div class="chip">맞음 <b id="pc">0</b></div>
+      <div class="chip">남음 <b id="pr">0</b></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="tab-a" onclick="setMode('animal')">🐾 동물체</button>
+    <button class="tab plant-tab" id="tab-p" onclick="setMode('plant')">🌿 식물체</button>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main" id="main-area">
+  <div class="pool-hdr">
+    <span class="pool-hdr-label">카드 보관함</span>
+    <span class="pool-count" id="pool-count">0개</span>
+  </div>
+  <div class="pool" id="pool"></div>
+  <div class="zones z5" id="zones"></div>
+</div>
+
+<!-- INFO BAR -->
+<div class="info-bar" id="info-bar">
+  <div class="info-name" id="info-name"></div>
+  <div id="info-desc"></div>
+</div>
+
+<!-- BOTTOM -->
+<div class="btm">
+  <button class="btn" onclick="init()">↺ 초기화</button>
+  <button class="btn primary" onclick="checkAll()">✓ 결과 확인</button>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// DATA (original preserved exactly)
+// ═══════════════════════════════════
+const DATA = {
+  animal: {
+    steps: ['세포','조직','기관','기관계','개체'],
+    cards: [
+      {n:'적혈구',    z:'세포',  d:'헤모글로빈을 통해 산소를 운반하는 세포입니다.'},
+      {n:'백혈구',    z:'세포',  d:'몸에 침입한 세균을 잡아먹는 식균 작용을 합니다.'},
+      {n:'신경세포',  z:'세포',  d:'자극을 받아들이고 신호를 전달하는 구조입니다.'},
+      {n:'근육세포',  z:'세포',  d:'수축과 이완을 통해 몸의 움직임을 만듭니다.'},
+      {n:'골세포',    z:'세포',  d:'뼈 조직을 형성하고 유지하는 세포입니다.'},
+      {n:'지방세포',  z:'세포',  d:'에너지를 지방 형태로 저장하는 세포입니다.'},
+      {n:'상피세포',  z:'세포',  d:'몸의 표면이나 내장 기관의 안벽을 덮는 세포입니다.'},
+      {n:'색소세포',  z:'세포',  d:'멜라닌 등을 통해 피부나 눈의 색을 결정합니다.'},
+      {n:'상피조직',  z:'조직',  d:'몸의 표면이나 기관 내부를 보호하는 조직입니다.'},
+      {n:'결합조직',  z:'조직',  d:'기관 사이를 메우거나 연결하여 지지하는 조직입니다.'},
+      {n:'근육조직',  z:'조직',  d:'근육세포가 모여 운동 기능을 수행하는 조직입니다.'},
+      {n:'신경조직',  z:'조직',  d:'자극 전달과 정보 처리를 담당하는 조직입니다.'},
+      {n:'혈액',      z:'조직',  d:'액체 상태의 결합 조직으로 물질을 운반합니다.'},
+      {n:'연골',      z:'조직',  d:'뼈보다 부드럽고 탄력이 있는 지지 조직입니다.'},
+      {n:'인대',      z:'조직',  d:'뼈와 뼈를 연결하여 관절을 지지하는 조직입니다.'},
+      {n:'힘줄',      z:'조직',  d:'근육과 뼈를 연결하여 힘을 전달하는 조직입니다.'},
+      {n:'심장',      z:'기관',  d:'혈액을 온몸으로 순환시키는 펌프 역할을 합니다.'},
+      {n:'위',        z:'기관',  d:'강한 산성과 효소로 단백질을 소화하는 주머니입니다.'},
+      {n:'간',        z:'기관',  d:'해독 작용, 쓸개즙 생성 등 대사 기능을 담당합니다.'},
+      {n:'폐',        z:'기관',  d:'공기 중의 산소와 이산화탄소를 교환하는 기관입니다.'},
+      {n:'콩팥',      z:'기관',  d:'혈액 속의 노폐물을 걸러 오줌을 만드는 기관입니다.'},
+      {n:'소장',      z:'기관',  d:'영양분을 최종적으로 소화하고 흡수하는 긴 관입니다.'},
+      {n:'대장',      z:'기관',  d:'수분을 흡수하고 찌꺼기를 배출하는 기관입니다.'},
+      {n:'이자',      z:'기관',  d:'소화 효소와 인슐린 등의 호르몬을 분비합니다.'},
+      {n:'소화계',    z:'기관계', d:'음식물을 분해하여 영양분을 흡수하는 계통입니다.'},
+      {n:'순환계',    z:'기관계', d:'혈액을 통해 산소와 영양분을 운반하는 계통입니다.'},
+      {n:'호흡계',    z:'기관계', d:'기체 교환을 담당하는 기관들의 모임입니다.'},
+      {n:'배설계',    z:'기관계', d:'노폐물을 걸러 몸 밖으로 내보내는 계통입니다.'},
+      {n:'신경계',    z:'기관계', d:'자극에 반응하고 신체 기능을 조절하는 계통입니다.'},
+      {n:'골격계',    z:'기관계', d:'뼈와 연골로 몸의 형태를 유지하는 계통입니다.'},
+      {n:'내분비계',  z:'기관계', d:'호르몬을 분비하여 신체 균형을 맞추는 계통입니다.'},
+      {n:'면역계',    z:'기관계', d:'외부 항원에 맞서 몸을 방어하는 계통입니다.'},
+      {n:'사람',      z:'개체',  d:'독립된 생명 현상을 유지하는 통합된 생명체입니다.'},
+      {n:'호랑이',    z:'개체',  d:'포유류 고양이과에 속하는 독립된 개체입니다.'},
+      {n:'고래',      z:'개체',  d:'물속에서 생활하는 독립된 포유류 개체입니다.'},
+      {n:'독수리',    z:'개체',  d:'하늘을 날 수 있는 독립된 조류 개체입니다.'},
+      {n:'코끼리',    z:'개체',  d:'가장 덩치가 큰 육상 포유류 개체입니다.'},
+      {n:'기린',      z:'개체',  d:'목이 길어 높은 곳의 잎을 먹는 개체입니다.'},
+      {n:'거북이',    z:'개체',  d:'딱딱한 껍데기를 가진 파충류 개체입니다.'},
+      {n:'토끼',      z:'개체',  d:'귀가 길고 풀을 먹고 사는 포유류 개체입니다.'},
+    ]
+  },
+  plant: {
+    steps: ['세포','조직','조직계','기관','개체'],
+    cards: [
+      {n:'표피세포',    z:'세포',   d:'식물체의 겉면을 싸서 내부를 보호하는 세포입니다.'},
+      {n:'공변세포',    z:'세포',   d:'잎의 뒷면에 있으며 기공을 형성하는 세포입니다.'},
+      {n:'물관세포',    z:'세포',   d:'뿌리에서 흡수한 물이 이동하는 통로 세포입니다.'},
+      {n:'체관세포',    z:'세포',   d:'잎에서 만든 양분이 이동하는 통로 세포입니다.'},
+      {n:'뿌리털세포',  z:'세포',   d:'뿌리 표면적을 넓혀 물 흡수를 돕는 세포입니다.'},
+      {n:'유세포',      z:'세포',   d:'대사 활동이 왕성하며 광합성을 수행하는 세포입니다.'},
+      {n:'후각세포',    z:'세포',   d:'세포벽이 두꺼워 식물체를 지지하는 세포입니다.'},
+      {n:'후벽세포',    z:'세포',   d:'매우 두꺼운 벽을 가져 단단하게 지지하는 세포입니다.'},
+      {n:'표피조직',    z:'조직',   d:'식물 표면을 덮는 한 층의 세포 집단입니다.'},
+      {n:'울타리조직',  z:'조직',   d:'잎 상부에서 광합성을 집중적으로 하는 조직입니다.'},
+      {n:'해면조직',    z:'조직',   d:'세포 사이 간격이 넓어 기체 이동을 돕는 조직입니다.'},
+      {n:'물관부',      z:'조직',   d:'물관과 유조직 등이 모여 물을 운반하는 조직입니다.'},
+      {n:'체관부',      z:'조직',   d:'체관과 유조직 등이 모여 양분을 운반하는 조직입니다.'},
+      {n:'형성층',      z:'조직',   d:'부피 생장을 담당하는 분열 조직입니다.'},
+      {n:'생장점',      z:'조직',   d:'뿌리나 줄기 끝에서 길이 생장을 담당합니다.'},
+      {n:'코르크조직',  z:'조직',   d:'죽은 세포로 구성되어 줄기 겉면을 보호합니다.'},
+      {n:'표피조직계',  z:'조직계', d:'표피와 공변세포 등이 모여 보호를 담당합니다.'},
+      {n:'관다발조직계',z:'조직계', d:'물관부와 체관부가 모여 물질 운반을 담당합니다.'},
+      {n:'기본조직계',  z:'조직계', d:'유조직 등이 모여 양분을 만들고 저장합니다.'},
+      {n:'분열조직계',  z:'조직계', d:'활발하게 세포 분열을 하는 조직들의 모임입니다.'},
+      {n:'통도조직계',  z:'조직계', d:'수분과 영양분 통로를 담당하는 체계입니다.'},
+      {n:'저장조직계',  z:'조직계', d:'영양분을 축적하는 기능을 담당하는 조직계입니다.'},
+      {n:'지지조직계',  z:'조직계', d:'식물이 서 있을 수 있게 지탱해주는 조직계입니다.'},
+      {n:'동화조직계',  z:'조직계', d:'광합성을 통해 양분을 합성하는 조직계입니다.'},
+      {n:'뿌리',        z:'기관',   d:'물과 무기 양분을 흡수하고 몸을 지탱하는 기관입니다.'},
+      {n:'줄기',        z:'기관',   d:'물질 운반과 식물체 지지 역할을 하는 기관입니다.'},
+      {n:'잎',          z:'기관',   d:'광합성과 증산 작용을 수행하는 기관입니다.'},
+      {n:'꽃',          z:'기관',   d:'씨앗을 만들기 위한 생식 기능을 담당하는 기관입니다.'},
+      {n:'열매',        z:'기관',   d:'씨앗을 보호하고 멀리 퍼뜨리는 역할을 합니다.'},
+      {n:'씨앗',        z:'기관',   d:'장래에 식물이 될 배를 보호하고 있는 기관입니다.'},
+      {n:'꽃봉오리',    z:'기관',   d:'꽃이 피기 전 단계의 기관입니다.'},
+      {n:'떡잎',        z:'기관',   d:'씨앗에서 처음 나오는 어린 잎 기관입니다.'},
+      {n:'해바라기',    z:'개체',   d:'모든 기관이 모여 독립된 생활을 하는 식물입니다.'},
+      {n:'소나무',      z:'개체',   d:'겉씨식물을 대표하는 독립된 개체입니다.'},
+      {n:'사과나무',    z:'개체',   d:'열매를 맺는 장미과 목본 식물 개체입니다.'},
+      {n:'민들레',      z:'개체',   d:'국화과에 속하는 독립된 초본 식물 개체입니다.'},
+      {n:'선인장',      z:'개체',   d:'건조한 환경에 적응하여 사는 독립된 개체입니다.'},
+      {n:'벼',          z:'개체',   d:'곡물을 생산하는 외떡잎식물 개체입니다.'},
+      {n:'장미',        z:'개체',   d:'관상용으로 많이 재배되는 쌍떡잎식물 개체입니다.'},
+      {n:'고사리',      z:'개체',   d:'포자로 번식하는 양치식물 개체입니다.'},
+    ]
+  }
+};
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let mode = 'animal';
+let dragging = null;
+let touchDrag = null;
+let infoTimer = null;
+let cardEls = []; // {el, data}
+
+const ghost = document.getElementById('ghost');
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.getElementById('tab-a').classList.toggle('on', m === 'animal');
+  document.getElementById('tab-p').classList.toggle('on', m === 'plant');
+  init();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function init() {
+  const d = DATA[mode];
+  const pool = document.getElementById('pool');
+  const zonesEl = document.getElementById('zones');
+  cardEls = [];
+  pool.innerHTML = '';
+  zonesEl.innerHTML = '';
+  hideInfo();
+  document.getElementById('mod-result').classList.remove('open');
+
+  // Build zones
+  zonesEl.className = 'zones z5';
+  d.steps.forEach(step => {
+    const z = document.createElement('div');
+    z.className = 'zone';
+    z.setAttribute('data-z', step);
+    z.innerHTML = `<div class="zone-hd">${step}</div><div class="zone-c" data-z="${step}"></div>`;
+    const zc = z.querySelector('.zone-c');
+    zc.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag-over'); });
+    zc.addEventListener('dragleave', () => z.classList.remove('drag-over'));
+    zc.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('drag-over'); dropTo(step); });
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag-over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('drag-over'));
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('drag-over'); dropTo(step); });
+    zonesEl.appendChild(z);
+  });
+
+  // Build shuffled cards
+  const shuffled = shuffle(d.cards);
+  shuffled.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.id = 'card-' + i;
+    el.textContent = c.n;
+    el.draggable = true;
+
+    // Mouse drag
+    el.addEventListener('dragstart', ev => {
+      dragging = el;
+      el.classList.add('dragging');
+      ev.dataTransfer.effectAllowed = 'move';
+    });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+
+    // Touch drag
+    el.addEventListener('touchstart', onTS, { passive: false });
+    el.addEventListener('touchmove', onTM, { passive: false });
+    el.addEventListener('touchend', onTE, { passive: false });
+
+    // Click description
+    el.addEventListener('click', () => showInfo(c.n, c.d));
+
+    cardEls.push({ el, data: c });
+    pool.appendChild(el);
+  });
+
+  // Pool drop
+  pool.addEventListener('dragover', e => { e.preventDefault(); pool.classList.add('drag-over'); });
+  pool.addEventListener('dragleave', () => pool.classList.remove('drag-over'));
+  pool.addEventListener('drop', e => {
+    e.preventDefault();
+    pool.classList.remove('drag-over');
+    if (dragging) pool.appendChild(dragging);
+    dragging = null;
+    updateScore();
+    updatePoolCount();
+  });
+
+  updateScore();
+  updatePoolCount();
+}
+
+// ═══════════════════════════════════
+// DRAG (MOUSE)
+// ═══════════════════════════════════
+function dropTo(zoneId) {
+  if (!dragging) return;
+  const zc = document.querySelector(`.zone-c[data-z="${zoneId}"]`);
+  if (zc) zc.appendChild(dragging);
+  const c = cardEls.find(x => x.el === dragging);
+  if (c) showInfo(c.data.n, c.data.d);
+  dragging = null;
+  updateScore();
+  updatePoolCount();
+}
+
+// ═══════════════════════════════════
+// TOUCH DRAG
+// ═══════════════════════════════════
+function onTS(e) {
+  const el = e.currentTarget;
+  touchDrag = { el };
+  dragging = el;
+  el.classList.add('dragging');
+  ghost.textContent = el.textContent;
+  ghost.style.display = 'block';
+  const t = e.touches[0];
+  moveGhost(t.clientX, t.clientY);
+  e.preventDefault();
+}
+function onTM(e) {
+  if (!touchDrag) return;
+  const t = e.touches[0];
+  moveGhost(t.clientX, t.clientY);
+  e.preventDefault();
+  document.querySelectorAll('.zone,.pool').forEach(z => z.classList.remove('drag-over'));
+  const under = document.elementFromPoint(t.clientX, t.clientY);
+  const zone = under && under.closest('.zone');
+  const pool = under && under.closest('.pool');
+  if (zone) zone.classList.add('drag-over');
+  if (pool) pool.classList.add('drag-over');
+}
+function onTE(e) {
+  if (!touchDrag) return;
+  ghost.style.display = 'none';
+  const t = e.changedTouches[0];
+  const under = document.elementFromPoint(t.clientX, t.clientY);
+  document.querySelectorAll('.zone,.pool').forEach(z => z.classList.remove('drag-over'));
+  const zone = under && under.closest('.zone');
+  const pool = under && under.closest('.pool');
+  if (zone) {
+    const zid = zone.getAttribute('data-z');
+    const zc = zone.querySelector('.zone-c');
+    if (zc) zc.appendChild(touchDrag.el);
+    const c = cardEls.find(x => x.el === touchDrag.el);
+    if (c) showInfo(c.data.n, c.data.d);
+  } else if (pool) {
+    pool.appendChild(touchDrag.el);
+  }
+  touchDrag.el.classList.remove('dragging');
+  touchDrag = null; dragging = null;
+  updateScore(); updatePoolCount();
+}
+function moveGhost(x, y) {
+  ghost.style.left = (x - 30) + 'px';
+  ghost.style.top  = (y - 30) + 'px';
+}
+
+// ═══════════════════════════════════
+// INFO BAR
+// ═══════════════════════════════════
+function showInfo(name, desc) {
+  document.getElementById('info-name').textContent = name;
+  document.getElementById('info-desc').textContent = desc;
+  const bar = document.getElementById('info-bar');
+  bar.classList.add('show');
+  clearTimeout(infoTimer);
+  infoTimer = setTimeout(hideInfo, 4000);
+}
+function hideInfo() {
+  document.getElementById('info-bar').classList.remove('show');
+}
+
+// ═══════════════════════════════════
+// SCORE
+// ═══════════════════════════════════
+function updateScore() {
+  let correct = 0;
+  cardEls.forEach(({ el, data }) => {
+    const parent = el.parentElement;
+    const pz = parent && parent.getAttribute('data-z');
+    if (pz && pz === data.z) correct++;
+  });
+  const placed = cardEls.filter(({ el }) => el.parentElement.getAttribute('data-z') !== null).length;
+  const remain = cardEls.length - placed;
+  document.getElementById('pc').textContent = correct;
+  document.getElementById('pr').textContent = remain;
+}
+function updatePoolCount() {
+  const inPool = document.getElementById('pool').children.length;
+  document.getElementById('pool-count').textContent = inPool + '개';
+}
+
+// ═══════════════════════════════════
+// CHECK
+// ═══════════════════════════════════
+function checkAll() {
+  let correct = 0;
+  const total = cardEls.length;
+  cardEls.forEach(({ el, data }) => {
+    el.classList.remove('ok', 'ng');
+    const parent = el.parentElement;
+    const pz = parent && parent.getAttribute('data-z');
+    if (pz === data.z) { el.classList.add('ok'); correct++; }
+    else el.classList.add('ng');
+  });
+
+  const pct = Math.round(correct / total * 100);
+  document.getElementById('r-title').textContent = `결과 분석`;
+  document.getElementById('r-score').textContent = `${correct} / ${total}`;
+  document.getElementById('r-msg').textContent =
+    correct === total
+      ? '🎉 완벽합니다! 모든 항목을 정확히 분류했어요.'
+      : `${pct}점 — 빨간색 카드의 위치를 다시 확인해보세요.`;
+  document.getElementById('mod-result').classList.add('open');
+  updateScore();
+}
+function closeResult() {
+  document.getElementById('mod-result').classList.remove('open');
+}
+
+// ═══════════════════════════════════
+// ANSWER
+// ═══════════════════════════════════
+function showAnswer() {
+  closeResult();
+  const d = DATA[mode];
+  const body = document.getElementById('answer-body');
+  body.innerHTML = '';
+  const zoneColors = {
+    '세포': 'var(--cyan)', '조직': 'var(--violet)', '조직계': 'var(--amber)',
+    '기관': 'var(--lime)', '기관계': 'var(--coral)', '개체': '#ffa94d'
+  };
+  d.steps.forEach(step => {
+    const items = d.cards.filter(c => c.z === step);
+    const grp = document.createElement('div');
+    grp.className = 'answer-group';
+    const title = document.createElement('div');
+    title.className = 'answer-group-title';
+    title.textContent = step;
+    title.style.color = zoneColors[step] || 'var(--muted)';
+    grp.appendChild(title);
+    const list = document.createElement('div');
+    list.className = 'answer-list';
+    items.forEach(c => {
+      const chip = document.createElement('div');
+      chip.className = 'answer-chip';
+      chip.textContent = c.n;
+      chip.style.borderColor = zoneColors[step] || 'var(--rim)';
+      chip.title = c.d;
+      list.appendChild(chip);
+    });
+    grp.appendChild(list);
+    body.appendChild(grp);
+  });
+  document.getElementById('mod-answer').classList.add('open');
+}
+
+// START
+init();
+</script>
+</body>
+</html>
