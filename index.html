@@ -351,11 +351,47 @@ body::before {
 ::-webkit-scrollbar-track { background: var(--deep); }
 ::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 3px; }
 
+/* ── STUDENT INFO BAR ── */
+.student-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--deep);
+  border-bottom: 1px solid var(--rim);
+  padding: 10px 18px;
+}
+.student-bar-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  white-space: nowrap; letter-spacing: .4px;
+  flex-shrink: 0;
+}
+.student-input {
+  flex: 1;
+  background: var(--panel);
+  border: 1.5px solid var(--rim);
+  border-radius: var(--rsm);
+  padding: 7px 12px;
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: 13px; color: var(--text);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  min-width: 0;
+}
+.student-input::placeholder { color: var(--muted); }
+.student-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(57,208,216,.12);
+}
+.student-divider {
+  width: 1px; height: 20px;
+  background: var(--rim); flex-shrink: 0;
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 520px) {
   .z5 { grid-template-columns: repeat(5, 1fr); }
   .card { font-size: 10px; min-width: 44px; padding: 5px 4px; }
   .zone-hd { font-size: 10px; }
+  .student-bar { gap: 7px; padding: 9px 12px; }
+  .student-input { font-size: 12px; padding: 6px 9px; }
 }
 </style>
 </head>
@@ -405,6 +441,15 @@ body::before {
     <button class="tab on" id="tab-a" onclick="setMode('animal')">🐾 동물체</button>
     <button class="tab plant-tab" id="tab-p" onclick="setMode('plant')">🌿 식물체</button>
   </div>
+</div>
+
+<!-- ═══ STUDENT INFO ═══ -->
+<div class="student-bar">
+  <span class="student-bar-label">학번</span>
+  <input class="student-input" id="stu-num" type="text" placeholder="예) 10101" maxlength="10">
+  <div class="student-divider"></div>
+  <span class="student-bar-label">이름</span>
+  <input class="student-input" id="stu-name" type="text" placeholder="이름 입력" maxlength="8">
 </div>
 
 <!-- ═══ MAIN ═══ -->
@@ -744,7 +789,10 @@ function checkAll() {
   });
 
   const pct = Math.round(correct / total * 100);
-  document.getElementById('r-title').textContent = `결과 분석`;
+  const num  = document.getElementById('stu-num').value.trim();
+  const name = document.getElementById('stu-name').value.trim();
+  const who  = [num, name].filter(Boolean).join(' · ') || '결과 분석';
+  document.getElementById('r-title').textContent = who;
   document.getElementById('r-score').textContent = `${correct} / ${total}`;
   document.getElementById('r-msg').textContent =
     correct === total
